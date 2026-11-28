@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平行变量 Parallel Variable</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PV</div>
+      <div>
+        <div class="brand-title">平行变量</div>
+        <div class="brand-sub">让世界，回应你的构想</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pills">
+        <span id="pointsBadge" class="pill pill-points" title="1 点 = ¥1">余额 -- 点</span>
+        <span id="planBadge" class="pill pill-plan">未连接</span>
+      </div>
+      <button id="toggleSettingsBtn" class="btn-ghost" type="button">设置 API Key</button>
+    </div>
+  </header>
+
+  <section id="settingsDrawer" class="card drawer hidden">
+    <div class="drawer-header">
+      <strong>开放平台 API Key 配置</strong>
+      <span class="hint">仅存储于本地浏览器 <code>chrome.storage.local</code></span>
+    </div>
+    <div class="row">
+      <input
+        id="apiKeyInput"
+        type="password"
+        placeholder="粘贴您的 pv_sk_... 密钥"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="saveKeyBtn" class="btn-primary" type="button">保存并连接</button>
+    </div>
+    <div class="drawer-actions">
+      <a
+        class="btn-link"
+        href="https://parallelvariable.com/console"
+        target="_blank"
+        rel="noopener noreferrer"
+      >前往官网领 Key / 充值 ↗</a>
+      <button id="clearKeyBtn" class="btn-text-danger" type="button">清除本地 Key</button>
+    </div>
+  </section>
+
+  <div id="alertBox" class="alert hidden" role="alert">
+    <div id="alertText" class="alert-text"></div>
+    <a id="alertAction" class="btn-alert-link hidden" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+
+  <main class="container">
+    <section class="card">
+      <div class="section-head">
+        <h2>1. 输入或划选测试构想</h2>
+        <button id="clarifyBtn" class="btn-secondary" type="button">AI 拆解方案</button>
+      </div>
+      <textarea
+        id="descriptionInput"
+        rows="4"
+        placeholder="在任意网页划选文字后右键「用平行变量数字居民测一下」，或直接在此输入您的商业方案、定价策略或社会议题..."
+      ></textarea>
+      <div id="clarifySummary" class="clarify-box hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>2. 区域、样本与人群筛选</h2>
+        <span id="populationBadge" class="pop-badge">免费实时预估中...</span>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>开放地区</span>
+          <select id="regionSelect"></select>
+        </label>
+        <label class="field">
+          <span>样本量（人）</span>
+          <input id="sampleSizeInput" type="number" min="1" max="1000" value="30" />
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <label class="field">
+          <span>推演步数 (1-31)</span>
+          <input id="stepsInput" type="number" min="1" max="31" value="7" />
+        </label>
+        <label class="field">
+          <span>步进单位</span>
+          <select id="stepUnitSelect">
+            <option value="DAY">按天 (DAY)</option>
+            <option value="WEEK">按周 (WEEK)</option>
+            <option value="MONTH">按月 (MONTH)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>性别</span>
+          <select id="genderSelect">
+            <option value="ALL">不限</option>
+            <option value="MALE">男</option>
+            <option value="FEMALE">女</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>最小年龄</span>
+          <input id="ageMinInput" type="number" min="0" max="120" placeholder="不限" />
+        </label>
+        <label class="field">
+          <span>最大年龄</span>
+          <input id="ageMaxInput" type="number" min="0" max="120" placeholder="不限" />
+        </label>
+      </div>
+
+      <div class="field">
+        <span>学历（可多选，不选代表不限）</span>
+        <div class="checkbox-group" id="educationGroup">
+          <label class="chip-check"><input type="checkbox" value="HIGH_SCHOOL_OR_BELOW" /> 高中及以下</label>
+          <label class="chip-check"><input type="checkbox" value="COLLEGE" /> 大专</label>
+          <label class="chip-check"><input type="checkbox" value="BACHELOR_OR_ABOVE" /> 本科及以上</label>
+        </div>
+      </div>
+
+      <div id="narrowWarning" class="warn-note hidden"></div>
+    </section>
+
+    <section class="card launch-card">
+      <div class="cost-estimate">
+        <div>
+          <div class="cost-label">预计推演点数消耗（按实际曝光与有效决策计费）</div>
+          <div id="costEstimateText" class="cost-value">约 0.50 ~ 3.50 点（1 点 = ¥1）</div>
+        </div>
+      </div>
+      <label class="confirm-check">
+        <input id="confirmSpendCheckbox" type="checkbox" />
+        <span>我已确认上述样本量与步进周期，同意消耗推演点数启动</span>
+      </label>
+      <button id="launchBtn" class="btn-primary btn-full" type="button" disabled>
+        确认消耗点数并开始推演
+      </button>
+    </section>
+
+    <section id="resultSection" class="card hidden">
+      <div class="section-head">
+        <h2>3. 实时推演结果</h2>
+        <span id="pipelineStateBadge" class="pill pill-state">排队中</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar" style="width: 5%"></div>
+        </div>
+        <div id="progressText" class="progress-text">正在初始化世界线...</div>
+      </div>
+
+      <div id="metricsGrid" class="metrics-grid"></div>
+      <div id="stanceSection" class="sub-block hidden"></div>
+      <div id="heatSection" class="sub-block hidden"></div>
+      <div id="quotesSection" class="sub-block hidden"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>平行变量 Parallel Variable 开放平台</span>
+    <a href="https://parallelvariable.com" target="_blank" rel="noopener noreferrer">parallelvariable.com</a>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

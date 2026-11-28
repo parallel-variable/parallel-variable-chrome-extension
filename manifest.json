@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "平行变量 Parallel Variable — 数字居民前测助手",
+  "short_name": "平行变量",
+  "version": "1.0.0",
+  "description": "划选任意网页商业方案、文案或社会议题，右键一键唤起平行变量数字居民侧边栏进行免费人数预估与实时决策推演。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开平行变量数字居民侧边栏",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "permissions": [
+    "contextMenus",
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.parallelvariable.com/*"
+  ]
+}
